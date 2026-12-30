@@ -42,34 +42,40 @@ pnpm test:e2e --project mobile      # only the Pixel 7 touch context
 
 ## If format:check fails
 
-It lists the files. Rewrite the ones this task changed: `pnpm exec prettier --write <paths>`. `pnpm format`
+It lists the files. Rewrite the ones this task changed: `pnpm exec prettier --write <paths>` (asks for
+permission, like every rewriting command; a file edited with Edit/Write was already formatted by the hook). `pnpm format`
 rewrites the whole repo: only when `git status` shows nothing but this task's changes. Tailwind class order
 is a Prettier matter here (`prettier-plugin-tailwindcss`, also inside `cn()` and `clsx()`), not ESLint's.
 
 ## If lint fails
 
-Warnings fail too (`--max-warnings=0`). `pnpm exec eslint --fix <paths>` first; what stays red needs a real
+Warnings fail too (`--max-warnings=0`). `pnpm exec eslint --fix <paths>` first (it asks for permission; a file edited with Edit/Write was
+already fixed by the hook); what stays red needs a real
 edit:
 
 - `no-restricted-syntax` — an `enum` (use an `as const` object), or `prop={true}` (use the shorthand).
 - `@typescript-eslint/consistent-type-definitions` — `interface` → `type`.
 - `@typescript-eslint/naming-convention` — a boolean without `is`/`has`/`should`/`can`, a type not in
   PascalCase.
-- `check-file/*` — a file or a folder under `src/` not in kebab-case.
+- `check-file/*` — a `.ts`/`.tsx` file anywhere, or a folder under `src/`, not in kebab-case.
 - `@typescript-eslint/no-unused-vars` — remove it, or prefix a deliberately unused one with `_`.
 - `@typescript-eslint/no-unnecessary-condition` (from `strictTypeChecked`) — the type says the check is
   dead; fix the type or drop the check, don't silence it.
 - `react-refresh/only-export-components` — a component file also exports a non-component; move the helper
   to `utils/`.
 - `jsx-a11y-x/*` — the **accessibility** skill.
+- `no-restricted-imports` — another module imported past its barrel: import it through `@/modules/<name>`.
+- `import-x/no-cycle` — an import cycle; break it (inside a module use relative paths, never its own
+  barrel).
 - "was not found by the project service" — the file is in no tsconfig `include`; a new root config file
   goes into `tsconfig.node.json`.
 - an unused `eslint-disable` directive (`reportUnusedDisableDirectives: 'error'`) — delete it.
 
 ## If typecheck fails
 
-`tsc -b` builds two projects: `tsconfig.app.json` (`src/`) and `tsconfig.node.json` (root configs, `e2e/`).
-Both are strict with `noUncheckedIndexedAccess` (an indexed read is `T | undefined`: handle the missing case)
+`tsc -b` builds three projects: `tsconfig.app.json` (`src/`), `tsconfig.node.json` (root configs, `vite-plugins/`,
+`e2e/`, `scripts/`) and `worker/tsconfig.json` (`worker/`). An error about a Worker binding or `Env` after a change
+to `worker/wrangler.jsonc` means its types are stale: `pnpm worker:types`. All are strict with `noUncheckedIndexedAccess` (an indexed read is `T | undefined`: handle the missing case)
 and `exactOptionalPropertyTypes` (an optional prop does not accept an explicit `undefined`: omit it, or type
 it `prop?: T | undefined`). `erasableSyntaxOnly` rejects `enum`, `namespace` and constructor parameter
 properties. Read the first error: later ones are often consequences.

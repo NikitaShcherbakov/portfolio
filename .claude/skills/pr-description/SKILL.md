@@ -21,18 +21,19 @@ corrects the rest from the diff. Read the diff, not just the commit subjects.
 
 ## Preconditions
 
-- **Account.** The machine's `gh` has two accounts: `microgendx-dev` (work, the active one) and
-  `NikitaShcherbakov` (personal, owns this repository). Never switch the active account and never log out:
-  pass the personal token per command in the **Bash** tool:
+- **Account.** The machine's `gh` has two accounts: a work one (the active one) and `NikitaShcherbakov`
+  (personal, owns this repository). Never switch the active account and never log out: pass the personal
+  token in **every** `gh` command, in the **Bash** tool. Shell state does not survive between tool calls,
+  so an `export GH_TOKEN=…` in one call is gone in the next and `gh` silently falls back to the work
+  account. Every `gh …` below means this prefixed form:
 
   ```bash
-  export GH_TOKEN=$(gh auth token --user NikitaShcherbakov)
-  gh pr view --repo NikitaShcherbakov/portfolio ...
+  GH_TOKEN=$(gh auth token --user NikitaShcherbakov) gh pr view --repo NikitaShcherbakov/portfolio ...
   ```
 
   If `gh auth token --user NikitaShcherbakov` fails, stop and ask the user to run `gh auth login` in the VS
-  Code terminal (answer **No** to "Authenticate Git with your GitHub credentials?"), then
-  `gh auth switch --user microgendx-dev` afterwards.
+  Code terminal (answer **No** to "Authenticate Git with your GitHub credentials?"), then switch back to
+  their work account with `gh auth switch --user <work account>` afterwards.
 
 - **Pushed.** After `git fetch -q origin`, `git log --oneline origin/<branch>..HEAD` prints nothing.
   Uncommitted work is not in the pull request: say so instead of describing it. Push only when the user
@@ -65,12 +66,12 @@ corrects the rest from the diff. Read the diff, not just the commit subjects.
    printf '%s\n' "<title>" > "${TMPDIR:-/tmp}/pr-title" && pnpm exec commitlint --edit "${TMPDIR:-/tmp}/pr-title"
    ```
 
-3. **Summary.** 2–4 sentences: what changed and why. For a UI change, which page and which part of the MVP
+3. **Summary.** One or two sentences (the template's comment): what changed and why. For a UI change, which page and which part of the MVP
    plan.
 4. **Changes.** One bullet per meaningful change, behaviour first, then refactors, then config and docs.
    Replace the workflow's commit headers; don't pad.
-5. **Type of change and Testing.** Tick only what the diff and this session prove: `pnpm check passes
-locally` only if it passed on this head in this session; `pnpm test:e2e` the same; _Added or updated
+5. **Type of change and Testing.** Tick only what the diff and this session prove: "`pnpm check` passes
+   locally" only if it passed on this head in this session; `pnpm test:e2e` the same; _Added or updated
    tests_ only if the diff has test files. Untick what is no longer true.
 6. **Test plan and Screenshots.** Numbered steps a reviewer can follow on the Vercel preview from the
    pull request (route, action, expected result). For a UI change list the `qa` screenshots saved in
@@ -99,7 +100,8 @@ screenshots to attach, and the merge itself.
 
 ## Must not
 
-- Must not switch `gh`'s active account, log out, or use the work account for this repository.
+- Must not switch `gh`'s active account, log out, or use the work account for this repository; never run a
+  `gh` command without the `GH_TOKEN=…` prefix.
 - Must not add Claude attribution (a `Co-Authored-By` line or "Generated with Claude Code") to a title, body
   or commit: the user turned it off for this public repository.
 - Must not invent a test result, screenshot or issue number.

@@ -1,0 +1,46 @@
+@theme {
+  --color-ink: #2c2a28;
+  --color-paper: #f1ece2;
+  --color-flag-red: #b3121b;
+
+  --shadow-cutout: 3px 4px 0 rgb(40 22 8 / 0.3);
+  --shadow-dock: 0 12px 30px -10px rgb(0 0 0 / 0.35);
+
+  --font-chrome: 'Golos Text', system-ui, sans-serif;
+
+  --container-page: 1240px;
+
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@theme inline {
+  --color-site: var(--site-bg);
+  --color-site-fg: var(--site-fg);
+  --color-site-muted: var(--site-muted);
+  --color-dock: var(--site-dock);
+  --color-dock-line: var(--site-dock-line);
+  --color-dock-tile: var(--site-dock-tile);
+  --color-accent: var(--site-accent);
+  --color-accent-text: var(--site-accent-text);
+}
+
+:root {
+  --site-bg: #dfe4ea;
+  --site-fg: #1b1d22;
+  --site-muted: #565c66;
+  --site-dock: rgb(255 255 255 / 0.7);
+  --site-dock-line: rgb(255 255 255 / 0.25);
+  --site-dock-tile: color-mix(in srgb, var(--site-fg) 8%, transparent);
+  --site-accent: #0a84ff;
+  --site-accent-text: #0060c7;
+  --site-glow-pink: #ff6b9a;
+}
+
+[data-theme='dark'] {
+  --site-bg: #15171c;
+  --site-fg: #f0f2f6;
+  --site-muted: #a6adb8;
+  --site-dock: rgb(40 43 52 / 0.75);
+  --site-accent: #2a7fe8;
+  --site-accent-text: #6cb6ff;
+}

@@ -1,1 +1,32 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('..');
+@import './theme.css';
+@import '../modules/player/styles/player-compat.css';
+@import '../modules/player/styles/player.css';
+@import '../modules/player/styles/player-overrides.css';
+@import '../modules/magazine/styles/magazine-compat.css';
+@import '../modules/magazine/styles/magazine.css';
+@import '../modules/magazine/styles/magazine-overrides.css';
+@import '../modules/magazine/styles/magazine-reader.css';
+@import './headings.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* The design's phone breakpoint is inclusive (max-width: 640px); Tailwind's max-[640px] stops at 639.98px. */
+@custom-variant phone (@media (max-width: 640px));
+
+@layer base {
+  body {
+    @apply bg-site text-site-fg;
+    background-image:
+      radial-gradient(
+        120% 70% at 20% 0%,
+        color-mix(in srgb, var(--site-accent) 22%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 60% at 100% 100%,
+        color-mix(in srgb, var(--site-glow-pink) 18%, transparent),
+        transparent 60%
+      );
+  }
+}
