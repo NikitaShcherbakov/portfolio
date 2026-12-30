@@ -9,7 +9,7 @@ description: "Advisory UI/UX reference for the portfolio: proposes options for t
 2. **The magazine and the player are protected.** Their delivered designs win over anything this skill returns. Protected: `src/modules/magazine/**`, `src/modules/player/**` (the deck, the playlist and the iPod dock included) and the handoffs in `.design/magazine/` and `.design/player/`. Do not restyle them, and do not run a style, color, typography or design-system recommendation against them. An accessibility or UX problem noticed there is reported as a proposal that keeps the design's look, and it changes only after the user approves it.
 3. **Shared styles must not leak into them.** A proposal that touches `src/styles/`, the fonts in `index.html` or a component they share must state how the magazine and the player stay visually unchanged. If that cannot be guaranteed, say so in the proposal.
 4. **Where the skill is useful:** the header, the footer, the page background, the CV and Games tabs, the chart, future UI without a delivered design, and UX or accessibility reviews. A design the user sends for any of these wins over the skill as soon as it arrives.
-5. **How to propose.** For each idea give the area, the problem or the gain, the concrete change (values, not adjectives), the files it would touch and the trade-off. Offer 2 or 3 options when it is a matter of taste, name the recommended one, then wait for the user's decision. Proposals must fit the 2000s rock bedroom look: paper, tape, cut-out letters, Union Jack, fairy lights. Drop generic SaaS patterns such as "Hero + Features + CTA".
+5. **How to propose.** For each idea give the area, the problem or the gain, the concrete change (values, not adjectives), the files it would touch and the trade-off. Offer 2 or 3 options when it is a matter of taste, name the recommended one, then wait for the user's decision. Proposals for the site's own layer must fit the "dock in glass" frame (glass panels, the `site`/`dock*`/`accent*` tokens, Golos Text); the rock look belongs to the magazine and the player. Drop generic SaaS patterns such as "Hero + Features + CTA".
 6. **Running the tool.** Write queries in English, because the data is English and a Russian query finds nothing. Never use `--persist` or `--preview` with an output folder inside the repository: nothing design-related is stored there, so use the session's scratchpad.
 7. **`CLAUDE.md` still applies.** A new dependency (GSAP, an icon library), font or shadcn component needs the user's agreement first. Every UI string goes through i18n.
 
@@ -52,7 +52,7 @@ The search script lives inside this skill's own directory, not the project direc
 python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --domain <domain>
 ```
 
-If `python` is not found, try `python3`, then `py -3`. Requires Python 3.x, no external dependencies (see README for install instructions if Python is missing).
+If `python` is not found, try `python3`, then `py -3`. Requires Python 3.x, no external dependencies.
 
 ## Workflow
 
@@ -99,10 +99,10 @@ python "${CLAUDE_SKILL_DIR}/scripts/search.py" "beauty spa wellness service" --d
 
 ### Step 2b: Persist Design System (Master + Overrides Pattern)
 
-To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
+To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the session scratchpad** (rule 6: never inside the repository) — without it, files are written relative to whatever directory the tool happens to run from:
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
+python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist -p "Project Name" --output-dir "<session scratchpad>"
 ```
 
 This creates:
@@ -114,7 +114,7 @@ With a page-specific override, add `--page "dashboard"` to also create `design-s
 To render the generated system as a static page, add `--preview` (only valid with `--design-system`):
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<project-root>"
+python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<session scratchpad>"
 ```
 
 With `--persist`, this writes `design-system/<project-slug>/preview.html` next to Master. Without `--persist`, pass `--output-dir` to write `preview.html` there, or omit it to get a temp file whose path is printed. Existing `preview.html` files are skipped unless `--force` is set.
@@ -138,7 +138,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --token
 - With `--persist`, also write `tokens.json` next to `MASTER.md` (and `tokens.css` when `--tokens css`). Existing files follow the same `--force` / skip-if-exists rules. Token files are master-level only; `--page` overrides do not emit page-specific tokens.
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<project-root>"
+python "${CLAUDE_SKILL_DIR}/scripts/search.py" "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<session scratchpad>"
 ```
 
 **Retrieval when building a specific page:**
@@ -225,7 +225,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/search.py" "keyboard focus modal" --domain u
 python "${CLAUDE_SKILL_DIR}/scripts/search.py" "suspense streaming bundle" --stack nextjs
 ```
 
-Then synthesize the design system + detailed searches and implement.
+Then synthesize the design system + detailed searches and present them as proposals (rule 1).
 
 ## Output Formats
 

@@ -38,27 +38,31 @@ except the summary, which is in Russian.
   `pnpm exec vite preview --outDir node_modules/.cache/qa-site --port 4317 --strictPort`. Check it with
   single `curl -s -o /dev/null -w '%{http_code}' http://localhost:4317/` calls, not a shell loop (a loop
   matches no allow rule, and `sleep` is blocked): read the task's output for vite's ready line between
-  tries. The **commit under test** is `working tree (<git rev-parse --short HEAD> + uncommitted
-changes)`. Vercel's headers, caching, compression and HTTPS do not exist locally: tell the testers so
-  in their prompt (the protocol's "Local target" section). After step 5, also when the run stops early:
-  load TaskStop with ToolSearch (`select:TaskStop`), stop that task, then run `netstat -ano` and look
-  for `:4317`; if it is still listening, a `vite` child survived on Windows: check with PowerShell
-  `Get-Process -Id <pid>` that it is `node`, then `Stop-Process -Id <pid> -Confirm:$false` once, and
-  run `netstat` again. If the stop is denied or the port is still held, tell the user the PID.
+  tries. The **commit under test** is
+  `working tree (<git rev-parse --short HEAD> + uncommitted changes)`. Vercel's caching, compression and
+  HTTPS do not exist locally: tell the testers so in their prompt (the protocol's "Local target"
+  section). After step 5, also when the run stops early: load TaskStop with ToolSearch
+  (`select:TaskStop`), stop that task, then run `netstat -ano` and look for `:4317`; if it is still
+  listening, a `vite` child survived on Windows: confirm with PowerShell
+  `(Get-CimInstance Win32_Process -Filter 'ProcessId=<pid>').CommandLine` that it is the Vite you
+  started (this checkout's `\node_modules\` path and port 4317; a bare "it is node" could be the user's
+  own tooling), then `Stop-Process -Id <pid> -Confirm:$false` once, and run `netstat` again. If the
+  stop is denied or the port is still held, tell the user the PID.
 - `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' <target>` must print `200`. A `302` to
   `vercel.com` means a protected preview deployment: tell the user only production is public and stop.
 - ToolSearch `select:mcp__playwright__browser_navigate`. If it is missing, tell the user: the
   `playwright` server from `.mcp.json` has to be approved (run `/mcp`, or restart Claude Code and accept
   the prompt), then stop the browser levels; `auto` and `review` can still run.
-- Default target only (skip for `local` and for any other URL): `git fetch -q origin main`, then note
-  `git log -1 --format='%h %s' origin/main`: production is built from `main`, so this is the **commit
-  under test**. For any other URL write `unknown (testers read the working tree)`, and warn the user
-  that its `curl` calls are not auto-approved, so testers will stop on permission prompts (the
-  `pre-curl-allow` hook approves read-only `curl` only for the hosts in `ALLOWED_ORIGINS` and the audio
-  Worker). Say so if
-  the working tree is ahead of it (`git log --oneline origin/main..HEAD`, `git status --short`): those
-  changes are not deployed yet, and the testers must not expect them. In that case tell the user in one
-  line that `/qa-full local` tests those changes, then go on with the target given.
+- The commit under test, by target:
+  - default target: `git fetch -q origin main`, then note `git log -1 --format='%h %s' origin/main`:
+    production is built from `main`, so this is the **commit under test**. Say so if the working tree
+    is ahead of it (`git log --oneline origin/main..HEAD`, `git status --short`): those changes are not
+    deployed yet, and the testers must not expect them; tell the user in one line that `/qa-full local`
+    tests them, then go on with the target given;
+  - any other URL: write `unknown (testers read the working tree)`, and warn the user that its `curl`
+    calls are not auto-approved, so testers will stop on permission prompts (the `pre-curl-allow` hook
+    approves read-only `curl` only for the hosts in `ALLOWED_ORIGINS` and the audio Worker);
+  - `local`: set in step 1 above.
 
 ## 2. Non-browser levels
 

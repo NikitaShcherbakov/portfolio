@@ -66,12 +66,12 @@ corrects the rest from the diff. Read the diff, not just the commit subjects.
    printf '%s\n' "<title>" > "${TMPDIR:-/tmp}/pr-title" && pnpm exec commitlint --edit "${TMPDIR:-/tmp}/pr-title"
    ```
 
-3. **Summary.** 2–4 sentences: what changed and why. For a UI change, which page and which part of the MVP
+3. **Summary.** One or two sentences (the template's comment): what changed and why. For a UI change, which page and which part of the MVP
    plan.
 4. **Changes.** One bullet per meaningful change, behaviour first, then refactors, then config and docs.
    Replace the workflow's commit headers; don't pad.
-5. **Type of change and Testing.** Tick only what the diff and this session prove: `pnpm check passes
-locally` only if it passed on this head in this session; `pnpm test:e2e` the same; _Added or updated
+5. **Type of change and Testing.** Tick only what the diff and this session prove: "`pnpm check` passes
+   locally" only if it passed on this head in this session; `pnpm test:e2e` the same; _Added or updated
    tests_ only if the diff has test files. Untick what is no longer true.
 6. **Test plan and Screenshots.** Numbered steps a reviewer can follow on the Vercel preview from the
    pull request (route, action, expected result). For a UI change list the `qa` screenshots saved in

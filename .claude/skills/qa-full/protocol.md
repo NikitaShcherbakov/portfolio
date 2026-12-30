@@ -22,8 +22,10 @@ file says how every level works and how to report.
 ### Local target
 
 When the prompt says "Local target" (`http://localhost:4317`, the working tree built by `vite build` and
-served by `vite preview`): read source from the working tree, not with `git show`. `vercel.json` does
-not apply there, so security headers, `Cache-Control`, compression and the HTTP→HTTPS redirect are
+served by `vite preview`): read source from the working tree, not with `git show`. The `vercel-config`
+plugin makes `vite preview` send the site headers of `vercel.json` (`/(.*)`: CSP, HSTS,
+`Permissions-Policy`, COOP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`) and its 404s, so check
+those as on Vercel; only the `/assets` `Cache-Control`, compression and the HTTP→HTTPS redirect are
 **NOT APPLICABLE**: mark those rows so, never as bugs. Everything that runs in the browser is tested
 the same way.
 
@@ -66,9 +68,11 @@ Fall back to `/`, `/cv`, `/games` only when there is no router yet.
 
 ## Breakpoints
 
-Layout changes at the widths in the stylesheets: the Grep tool with pattern `@media[^{]*`, glob
-`*.css`, path `src`, output mode content (not Bash `grep`, which is not in the allow list), plus
-Tailwind's `max-[…]`/`min-[…]` and `sm:`/`md:`/`lg:` classes in `src/`. Bugs hide right at a boundary:
+Layout changes at the widths in the stylesheets: the Grep tool with pattern `@(media|container)[^{]*`,
+glob `*.css`, path `src`, output mode content (not Bash `grep`, which is not in the allow list), plus
+Tailwind's `max-[…]`/`min-[…]`, `sm:`/`md:`/`lg:` and `phone:` (≤ 640 px) classes in `src/`, and media
+queries in code (the magazine swaps the book for the reader below 1024 px: `readerLayoutQuery`).
+`@container` widths are of the element's container, not the viewport. Bugs hide right at a boundary:
 wherever your agent file picks widths, add each breakpoint width and that width + 1.
 
 ## Playback
@@ -94,28 +98,27 @@ switcher**, not by editing storage. Bugs in any language count: a raw key such a
 text left in another language, text that overflows only in a longer translation, `html[lang]` or the
 title not following the switch.
 
-The `select` language switcher is driven with `browser_select_option` (a native dropdown does not open
-for `browser_click` in headless Chromium). Detection from the browser language cannot be tested here:
+The language switcher is a "Язык" group of RU/EN/UK buttons with `aria-pressed`: click them. Detection from the browser language cannot be tested here:
 the locale is fixed to `ru-RU`; mark it COULD NOT VERIFY (a unit test covers `detectLanguage`).
 
 ## Themes
 
 If the commit under test has themes (Grep `src/` for `data-theme`), read the theme code there first
 (`src/modules/common/utils/theme.ts`, `hooks/use-theme.ts`, `components/theme-*.tsx`): it is the
-expected behaviour, and it changes often. At the time of writing it is a "Тема" group of three
-`aria-pressed` buttons — light, dark, "Как в системе" (system, the default) — and:
+expected behaviour, and it changes often. At the time of writing it is one "Тёмная тема" toggle
+button with `aria-pressed` (moon icon in dark, sun in light), and:
 
-- a script injected into `<head>` sets `html[data-theme]` to `light` or `dark` before the first paint,
-  from `localStorage` key `theme` when it holds `light`/`dark`, otherwise from `prefers-color-scheme`;
-- in system mode the page follows a change of the OS scheme live, without a reload;
+- a script injected into `<head>` sets `html[data-theme]` before the first paint: `light` when
+  `localStorage` key `theme` holds `light`, otherwise `dark` (the default); the OS colour scheme is
+  ignored;
 - a choice made in one tab reaches the other open tabs of the site (the `storage` event); so does the
   language.
 
-Emulate the OS scheme with `browser_emulate_media` `colorScheme`; choose the theme with the buttons. Do
-your full pass in the theme a fresh context gives (system → light); the checks your agent file lists per
-theme run in dark too. Bugs in either theme count: unreadable text, a component still in light colours,
-a flash of the wrong theme on load, more or fewer than one pressed button, the pressed button and
-`html[data-theme]` disagreeing.
+Choose the theme with the toggle. Do your full pass in the theme a fresh context gives (dark); the checks
+your agent file lists per theme run in light too. Bugs in either theme count: unreadable text, a
+component left in the other theme's colours, a flash of the wrong theme on load, the toggle's
+`aria-pressed` and `html[data-theme]` disagreeing, the page reacting to `browser_emulate_media`
+`colorScheme`.
 
 **Wait after emulating.** `browser_emulate_media` returns before the page has handled the change: call
 `browser_wait_for` with `time: 1` before reading `data-theme`, computed colours or a screenshot.

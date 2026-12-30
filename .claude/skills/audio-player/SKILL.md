@@ -24,7 +24,10 @@ from R2 is final: do not propose YouTube, streaming services or previews.
   creates it lazily with `document.createElement('audio')` on first use, appends it (hidden) to `body`
   once, and exposes `loadAudio`/`playAudio`/… that the store calls. React never renders or unmounts it, so
   a tab change cannot re-create it. `AudioPlayer` (mounted once by `SiteTemplate`, through
-  `use-audio-player.ts`) only subscribes to its events.
+  `use-audio-player.ts`) subscribes to its events and runs `useMediaSession` (metadata, `playbackState`,
+  action handlers) and `useNextTrackPreload` (below).
+- The store persists the track (by id), position, volume, mute, shuffle and repeat through zustand
+  `persist` (`utils/player-persistence.ts`: Zod-checked and clamped on restore).
 - `src/main.tsx` renders in `<StrictMode>`, which runs effects twice in development: subscribe in an
   idempotent effect that removes its listeners in the cleanup, never create a second element. Never "fix"
   it by removing `StrictMode`.
@@ -34,9 +37,11 @@ from R2 is final: do not propose YouTube, streaming services or previews.
 
 - The first `play()` runs inside the ▶ click handler. It returns a promise: `await` it and handle
   `NotAllowedError` (autoplay blocked) by showing the paused state, not by retrying in a loop.
-- Changing track: set `src`, then `play()` only if the player was playing. Seeking: set `currentTime`.
-- Drive the store from events, not timers: `timeupdate` (time), `loadedmetadata` / `durationchange`
-  (duration), `play` / `pause`, `waiting` / `playing` (buffering), `ended` (next track), `error`.
+- Changing track (`startTrack`: next, previous, a pick, `ended`, an error skip) always starts playback.
+  Seeking: set `currentTime`.
+- Drive the store from events, not timers: `timeupdate` (time), `play` / `pause` (also from outside the
+  deck), `waiting` / `playing` (buffering), `ended` (next track), `error`. Duration is `durationSec` from
+  `tracks.json`.
 - Volume is `element.volume` (0–1); keep the deck's volume in the store and apply it on change.
 - The next track preloads in the last 30 s of the current one through a detached second `Audio`
   (`utils/audio-preloader.ts`: `crossOrigin = 'anonymous'`, `preload = 'auto'`, never played, never in the
@@ -64,11 +69,8 @@ from R2 is final: do not propose YouTube, streaming services or previews.
 
 ## 5. Testing
 
-Vitest (jsdom): `HTMLMediaElement.prototype.play` / `pause` / `load` are not implemented; stub them
-(`vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()`) and fire events with
-`fireEvent(audio, new Event('timeupdate'))` after setting `currentTime` via `Object.defineProperty`.
-E2E: serve a tiny fixture mp3 through `page.route` for the audio Worker host (`*.workers.dev`); assert the element is the same node after
-a tab change and that the deck reacts to the events. Audio itself cannot be verified headless: say so.
+How to stub the media element in jsdom and serve a fixture mp3 in e2e: the **testing** skill §4–5. Sound
+itself cannot be verified headless: say so.
 
 ## Must not
 
@@ -76,7 +78,8 @@ a tab change and that the deck reacts to the events. Audio itself cannot be veri
   preloader in `utils/audio-preloader.ts` is the one exception), or remove `StrictMode` to hide a double
   effect.
 - Must not unmount or recreate the element on navigation.
-- Must not call `play()` before the user pressed ▶ once, or ignore its rejected promise.
+- Must not call `play()` outside a user-gesture handler (▶, a playlist pick, «Слушать», next/previous)
+  before the first one, or ignore its rejected promise.
 - Must not drive time from a timer once the element exists.
 - Must not loop forever over a playlist whose every track fails.
 - Must not commit audio files or put R2 credentials in a `VITE_` variable.

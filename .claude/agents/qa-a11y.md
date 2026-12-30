@@ -66,18 +66,21 @@ async () => {
 };
 ```
 
-If a Content-Security-Policy blocks the script, report it as an Observation and continue with the manual
-checks. Run it on `/`, `/cv`, `/games`, and in each interactive state that exists: a magazine section
-open, a band spread open, the iPod menu open, the player playing; for the
+The site's Content-Security-Policy (`script-src 'self'` in `vercel.json`, also sent by `vite preview`)
+blocks this CDN script, so expect it to fail: report it as an Observation and continue with the manual
+checks (how axe should run here is an open decision of the user). Run it on `/`, `/cv`, `/games`, and in
+each interactive state that exists: several magazine spreads, the magazine search with and without
+results, the reader at 390 px, the player playing (the iPod menu once built); for the
 stereo deck: playing, standby (power off), the playlist drawer open, a search with no results. Check
 the deck against its handoff's accessibility section (`.design/player/SPEC.md` §9 and Appendix B):
-every listed `aria-*` present and its dynamic label following the state; the seek bar operable by
-keyboard (Enter/Space, +10 s) with the time in its label; Esc closing the drawer and returning focus to
-LIST ▾; the live region holding only title and artist, never the ticking time (a screen reader would
-read it every second). Run it at
-1440×900 and 390×844. If the site has themes (protocol "Themes"), run it again on every route
-in the dark theme at 1440×900: colour-contrast results differ per theme. Severity: a rule tagged
-`best-practice` (and no `wcag*` tag) is at most minor, whatever its impact; otherwise
+every listed `aria-*` present and its dynamic label following the state; the seek bar (`role="slider"`)
+operable by keyboard (Enter/Space and the arrows ±10 s, Home/End to the ends) with the time in its
+`aria-valuetext` (the code wins over Appendix B, which puts it in the label); Esc closing the drawer and
+returning focus to LIST ▾; the live region holding only title and artist, never the ticking time (a
+screen reader would read it every second). Run it at 1440×900 and 390×844. If the site has themes
+(protocol "Themes"), run it again on every route in the light theme at 1440×900 (dark is the default):
+colour-contrast results differ per theme. Severity: a rule tagged `best-practice` (and no `wcag*` tag)
+is at most minor, whatever its impact; otherwise
 `critical`/`serious` → major, `moderate`/`minor` → minor.
 
 ## 2. Keyboard only
@@ -93,10 +96,12 @@ expensive. Then check:
 - no keyboard trap (Shift+Tab gets back out), focus never lands on something invisible or off-screen;
 - the `<audio>` element is never reached by Tab (no native `controls`; the deck and the iPod are the
   controls);
-- Enter/Space activate buttons; Escape closes anything that opened (menus); after a tab change the focus goes somewhere sensible, not lost to `body`;
-- the first Tab on a fresh page reaches a "skip to content" link if there is one: it becomes visible on
-  focus, and Enter moves the focus to `main` (the next Tab lands inside the content, not in the header);
-- the focus ring is visible in the dark theme too, and on the language `select` and each theme button.
+- Enter/Space activate buttons; Escape closes what opened (the playlist drawer, focus back to LIST ▾; the
+  magazine search while its input has focus); after a tab change the focus goes somewhere sensible, not
+  lost to `body`;
+- the first Tab on a fresh page reaches «Перейти к содержимому»: it becomes visible on focus, and Enter
+  moves the focus to `main#content` (the next Tab lands inside the content, not in the header);
+- the focus ring is visible in the light theme too, and on each language button and the theme toggle.
 
 ## 3. Screen-reader view
 
@@ -104,9 +109,10 @@ From `browser_snapshot`: one `h1` per page, heading levels do not skip; landmark
 `main`, `contentinfo`; every button and link has a meaningful name (no "button", "link", "▶" alone);
 icon-only buttons have `aria-label`; images have `alt` (decorative ones
 `alt=""`); `html[lang]` matches the language on screen, in every language the switcher offers (switch
-and re-check; also run axe once per language on `/`); the language switcher exposes its current value to
-a screen reader and has a label; the theme control is a named group whose buttons each have a name
-and an `aria-pressed` that matches the theme on screen, exactly one pressed; state changes announced (`aria-pressed`,
+and re-check; also run axe once per language on `/`); the language switcher is a named group whose
+buttons each have a name and an `aria-pressed`, exactly one pressed, matching the language on screen; the
+theme control is one named toggle button whose `aria-pressed` matches the theme on screen; state changes
+announced (`aria-pressed`,
 `aria-current`, `aria-live` for the now-playing track if it exists). After a tab change by click, the
 document title or the `h1` tells a screen reader which page is open.
 
@@ -121,7 +127,7 @@ document title or the `h1` tells a screen reader which page is open.
 ## 5. Reduced motion
 
 `browser_emulate_media` with `reducedMotion: 'reduce'`, then repeat the animated flows (magazine flip,
-garland, any transitions): animations are off or instant, and every feature still works. Check
+the reader's slide, any transitions): animations are off or instant, and every feature still works. Check
 `getAnimations()` count and computed `transition-duration` on the flipping sheet. Reset the media at the
 end.
 

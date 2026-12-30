@@ -67,11 +67,11 @@ transferred (minor); any single image over 300 KB (minor); a long task over 200 
   `fonts.gstatic.com` with `crossorigin`), `display=swap` in the CSS URL, only families and weights the
   page uses (compare the requested `family=` list with computed `font-family` values in use).
 - Caching and compression: hashed `/assets/*` have `immutable` and a year `max-age`; `index.html` is not
-  cached long; the JS and CSS assets come compressed (a GET, not `-I`: `curl -s -o /dev/null -D -
--H 'Accept-Encoding: br, gzip' <url>` must show `content-encoding`). Vercel does not compress tiny
-  responses such as the ~1 KB `index.html`: not a bug. On a local target these rows are NOT APPLICABLE.
-- Audio: the tracks come from the audio Worker with `Cache-Control: public, max-age=31536000,
-immutable` (`curl -sI -H 'Origin: <site origin>'` on an `audioUrl`: without an allowed `Origin` the
+  cached long; the JS and CSS assets come compressed (a GET, not `-I`:
+  `curl -s -o /dev/null -D - -H 'Accept-Encoding: br, gzip' <url>` must show `content-encoding`).
+  Vercel does not compress tiny responses such as the ~2 KB `index.html`: not a bug. On a local target these rows are NOT APPLICABLE.
+- Audio: the tracks come from the audio Worker with
+  `Cache-Control: public, max-age=31536000, immutable` (`curl -sI -H 'Origin: <site origin>'` on an `audioUrl`: without an allowed `Origin` the
   Worker answers `403` by design); before ▶ at most the metadata of the current track is
   fetched, not whole files; a tab change fetches no audio again.
 
@@ -81,15 +81,14 @@ immutable` (`curl -sI -H 'Origin: <site origin>'` on an `audioUrl`: without an a
   `window.__qaEvents = []; new PerformanceObserver((l) => window.__qaEvents.push(...l.getEntries().filter((e) => ['click', 'pointerdown', 'pointerup', 'keydown'].includes(e.name)).map((e) => ({ name: e.name, duration: e.duration, target: e.target?.tagName })))).observe({ type: 'event', durationThreshold: 16, buffered: true })`
   (unfiltered, one click logs dozens of `pointerenter`/`mouseover` entries). Durations are rounded to
   8 ms and include the next frame, so 48–64 ms per click in headless Chromium is the baseline, not slow.
-  Click each main control (tab stickers, magazine flip, player buttons, LIST ▾, a playlist row) with
-  `browser_click`, then read
-  `window.__qaEvents`. A `click`/`pointerup` entry over 200 ms is a minor bug, over 500 ms major. Start it once
-  per page load: a second observer on the same page keeps running and doubles every entry. A full
-  navigation wipes it: start it again after one.
+  Click each main control (header tabs, magazine flip, player buttons, LIST ▾, a playlist row) with
+  `browser_click`, then read `window.__qaEvents`. A `click`/`pointerup` entry over 200 ms is a minor
+  bug, over 500 ms major. Start it once per page load: a second observer on the same page keeps running
+  and doubles every entry. A full navigation wipes it: start it again after one.
 - Leaks: read `performance.memory.usedJSHeapSize` (Chromium; coarse-grained, so only large growth means
-  anything), then do 20 tab changes and 20 page flips by
-  clicks, read it again; growth over 20 MB, or a DOM node count (`document.getElementsByTagName('*')`)
-  that keeps growing, is a minor bug. Once `AudioPlayer` is built, check that the number of `audio` elements stays 1 (0 before it is).
+  anything), then do 20 tab changes and 20 page flips by clicks, read it again; growth over 20 MB, or a
+  DOM node count (`document.getElementsByTagName('*')`) that keeps growing, is a minor bug. Once
+  `AudioPlayer` is built, check that the number of `audio` elements stays 1 (0 before it is).
 - Smoothness of the flip: `requestAnimationFrame` frame times during one flip (record for 1 s); frames
   over 50 ms are an Observation.
 - Player: the playlist is virtualized, so count the row elements in the open drawer (a few dozen at

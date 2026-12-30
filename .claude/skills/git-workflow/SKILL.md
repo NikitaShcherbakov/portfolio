@@ -30,7 +30,7 @@ installed, and a `.claude/worktrees/` checkout before its own `pnpm install`, ha
 | `.husky/pre-commit` | `pnpm exec lint-staged`, then `pnpm typecheck` | yes     |
 | `.husky/commit-msg` | `pnpm exec commitlint --edit "$1"`             | yes     |
 
-**pre-commit.** `.lintstagedrc.json` runs `eslint --fix --max-warnings=0` then `prettier --write` on staged
+**pre-commit.** `.lintstagedrc.json` runs `eslint --fix --max-warnings=0 --no-warn-ignored` then `prettier --write` on staged
 `js ts tsx`, and `prettier --write` alone on staged `mjs json jsonc css md html yml yaml`. Both **rewrite and
 re-stage** files, so a commit can contain fixes you never typed. Then `tsc -b` over the working tree, not
 the index: an unstaged broken file still blocks the commit. Tests and the build do not run here: run
@@ -73,7 +73,7 @@ Check a message exactly as the hook does, through a file, in the **Bash** tool. 
 stands for the session scratchpad when the system prompt names one:
 
 ```bash
-printf '%s\n' "feat: add the sticker tabs" > "${TMPDIR:-/tmp}/msg" && pnpm exec commitlint --edit "${TMPDIR:-/tmp}/msg"
+printf '%s\n' "feat: add the icon tabs" > "${TMPDIR:-/tmp}/msg" && pnpm exec commitlint --edit "${TMPDIR:-/tmp}/msg"
 ```
 
 ### Fixing a rejected message

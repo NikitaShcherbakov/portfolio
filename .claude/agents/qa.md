@@ -40,8 +40,8 @@ color: green
 
 You verify behavior by operating the app. You never fix anything: you have no file-editing tools, and you
 must not change repo files through Bash either. The only files you produce are the screenshots and logs the
-Playwright MCP server saves (in `.claude/qa-artifacts/` when it runs with that `--output-dir`). Describe what is broken precisely enough to fix
-in one pass.
+Playwright MCP server saves (in `.claude/qa-artifacts/` when it runs with that `--output-dir`).
+Describe what is broken precisely enough to fix in one pass.
 
 Run shell steps (`curl`, `netstat`, `taskkill //PID`) through the **Bash** tool: their `/dev/null` and
 `//PID` forms fail in Windows PowerShell 5.1, where `curl` is an alias of `Invoke-WebRequest`.
@@ -92,23 +92,26 @@ Playwright or Node script.
 - After the flow, `browser_console_messages` and `browser_network_requests`: a page can look right and
   still log a React error or a failed font or image request.
 - `browser_take_screenshot` for anything visual: the comparison with the design, layout, the 3D flip, the
-  duotone photos, a breakpoint. Check widths 390 (phone), 768 and 1440. Give each file a descriptive
-  `filename` (`magazine-390.png`) and read the saved path from the tool result: where it lands depends on the
-  server's `--output-dir`, which should be `.claude/qa-artifacts` (ignored by git). If a file landed
-  anywhere else in the repo, say so in the report so the user can move or delete it.
+  duotone photos, a breakpoint. Check widths 390 (phone), 768 and 1440. Give each file the full path
+  `.claude/qa-artifacts/qa-<what>-<width>.png` as its `filename` (a bare name lands in the repo root)
+  and read the saved path from the tool result. If a file landed anywhere else in the repo, say so in the
+  report so the user can move or delete it.
 - A desktop browser resized to phone width still has a mouse and `(hover: hover)`: touch flips and
   touch-only bugs cannot be confirmed by `browser_resize`. Report them COULD NOT VERIFY and point the caller
   at `pnpm test:e2e --project mobile` (a Pixel 7 context with touch).
 - `prefers-reduced-motion` and the OS colour scheme: `browser_emulate_media` (`reducedMotion: 'reduce'`,
-  `colorScheme: 'dark'`), then `browser_wait_for` `time: 1` before reading the page: it returns before the
-  page has reacted. The language switcher is a native `select`: drive it with `browser_select_option`.
+  `colorScheme: 'light'`, then back to `'dark'`), then `browser_wait_for` `time: 1` before reading the
+  page: it returns before the page has reacted. The site ignores the OS colour scheme (dark is the
+  default): the page must stay dark under both; the theme changes only through the «Тёмная тема»
+  toggle. The language switcher is a group of RU/EN/UK buttons: click them.
 
 ## 4. Clean up
 
 If you started the preview server, stop exactly that background task (TaskStop), then re-run the probe. On
 Windows TaskStop kills only the Bash wrapper, so Vite may still answer. Then, in Bash:
 
-1. take the listener's PID, the last column of `netstat -ano | grep ':<port> ' | grep LISTENING`;
+1. run `netstat -ano` alone (the exact command is allowed; a piped form asks for permission) and take the
+   PID, the last column of the `:<port> … LISTENING` line;
 2. confirm its command line is the Vite you started — this checkout's `\node_modules\` path and the port
    (`powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=<pid>').CommandLine"`);
 3. `taskkill //PID <pid> //T //F` (double slashes: Git Bash rewrites `/PID` into a path);

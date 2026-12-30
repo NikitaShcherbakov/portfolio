@@ -1,9 +1,9 @@
 ---
 name: code-reviewer
 description:
-  Reviews a diff, branch or path against the portfolio's actual rules — CLAUDE.md and the "Must not" section of
-  every project skill whose area the change touches — instead of generic React/TS taste. Spends its effort on
-  what `pnpm lint` cannot see (the audio player constraints, the magazine's `cqw` sizing, invented band
+  Reviews a diff, branch or path against the portfolio's actual rules — CLAUDE.md and the "Must not" section
+  of every project skill whose area the change touches — instead of generic React/TS taste. Spends its
+  effort on what `pnpm lint` cannot see (the audio player constraints, the magazine's `cqw` sizing, invented band
   facts, a dependency nobody decided on, comments). Use before a commit or PR, after finishing a component, or
   when asked to review, audit or check a change. Also matches "review this", "check my changes", "does this
   follow our conventions", "ready to commit", "any violations", "second pair of eyes", "проверь код",
@@ -39,8 +39,8 @@ Other sessions may share this checkout: an uncommitted file this branch's work d
 someone else's. Review it, but say so next to its findings.
 
 Before the first commit every file is untracked: then the target is the files the caller names, or the
-whole of `src/`, `e2e/`, `scripts/` and `worker/`. Do not filter to `*.ts`/`*.tsx`: `package.json`, `vercel.json`,
-`index.html`, `.github/workflows/*` and `.claude/**` changes are routed below too.
+whole of `src/`, `e2e/`, `scripts/` and `worker/`. Do not filter to `*.ts`/`*.tsx`: `package.json`,
+`vercel.json`, `index.html`, `.github/workflows/*` and `.claude/**` changes are routed below too.
 
 ## 2. Read CLAUDE.md in full, every time
 
@@ -88,22 +88,27 @@ proves those; spend the effort on what it cannot see:
    anything that unmounts or re-creates it on navigation, a `play()` before the user pressed ▶ once or with
    its rejected promise ignored, time driven by a timer once the element exists, a failed track that is not
    skipped, or a playlist of failing tracks that loops forever.
-6. **The magazine** — sizes inside pages in `px`/`rem` instead of `cqw`, a page curl covering content, the
-   flipping sheet without z = 100, an animation without a `prefers-reduced-motion` path.
+6. **The magazine** — sizes inside the book's pages in `px`/`rem` instead of `cqw` (the reader's
+   `magazine-reader.css` sizes in multiples of `--u`, which is right there), a page curl covering content,
+   the curling leaf losing its z-index (`.leaf.curl` at 120) or the leaf's inline `rotateY(-180deg)`
+   removed, an animation without a `prefers-reduced-motion` path.
 7. **Content** — an invented band fact, stat, year or member in `src/content/*.json`; audio or covers
    committed to the repo (`music/`, `public/music/`, `public/img/`); R2 credentials in a `VITE_` variable,
    `tracks.json` or a log line; `src/content/*.json` that fails its Zod schema; a band photo or another
    album's cover as a track cover; parallel MusicBrainz requests or a User-Agent with a personal email.
-8. **Tests** — a new component without a Testing Library test (only when tests are not paused); a DOM test in a `.test.ts` file (it runs in
-   the `node` project, no jsdom); queries by test id or class instead of role and name; an e2e test for what
-   jsdom could check.
+8. **Tests** — a new component without a Testing Library test (only when tests are not paused); a DOM
+   test in a `.test.ts` file (it runs in the `node` project, no jsdom); queries by test id or class
+   instead of role and name; an e2e test for what jsdom could check.
 9. **Security** — a secret in `.env.example`, a `VITE_` variable (bundled into the client) or a literal;
-   `dangerouslySetInnerHTML`; a third-party origin other than Google Fonts, the audio Worker (`*.workers.dev`), Cover Art Archive (`coverartarchive.org` and `archive.org`, where
-   `tracks.json` points its covers) and TheAudioDB images; R2 credentials or the S3 endpoint anywhere under `src/`; an origin added to `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` that the site does not run on; a
+   `dangerouslySetInnerHTML`; a third-party origin other than Google Fonts, the audio Worker
+   (`*.workers.dev`), Cover Art Archive (`coverartarchive.org` and `archive.org`, where `tracks.json`
+   points its covers) and TheAudioDB images; R2 credentials or the S3 endpoint anywhere under `src/`; an
+   origin added to `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` that the site does not run on; a
    weakened header in `vercel.json`.
 10. **Performance** — an `<img>` without `width`/`height` (layout shift), a photo below the first spread
-    without `loading="lazy"`, a font weight or family the design does not use, a cover committed to the repo instead of a URL,
-    a cover drawn much smaller than its natural size in a long list (the playlist).
+    without `loading="lazy"`, a font weight or family the design does not use, a cover committed to the
+    repo instead of a URL, a cover drawn much smaller than its natural size in a long list (the
+    playlist).
 11. **Comments (CLAUDE.md "Comments")** — on every comment the diff adds: is it true (check against the
     code and, for a library claim, its source in `node_modules`), and is it allowed (not a restatement, not
     history or the task, not a pointer to other code, not commented-out code, English, no "we"/"I", at most

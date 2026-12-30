@@ -28,8 +28,11 @@ CLAUDE.md "Design rules": all UI text, aria-labels and the deck's English engrav
   `resources … satisfies Record<Language, { translation: typeof ru }>` makes a key missing from `en.json` or
   `uk.json` a type error too (`pnpm typecheck`).
 - `useLanguage()` (`src/modules/common/hooks/`) reads the resolved language, follows a change made in
-  another tab (the `storage` event) and exposes `changeLanguage`, which validates, stores and switches.
-  `LanguageSwitcher` is a labelled native `<select>`; each `<option>` carries its own `lang`.
+  another tab (the `storage` event) and exposes `changeLanguage`, which validates, loads that language's band-copy chunk, then switches
+  and stores it; on a failed chunk it neither switches nor stores, and the last of several quick choices
+  wins.
+  `LanguageSwitcher` is a group named by `language.label` of RU/EN/UK buttons with `aria-pressed`; each
+  button carries its own `lang` and an sr-only language name from `languageNames`.
 - The page title is React 19's hoisted `<title>` in `PageTitle` (`site.pageTitle`, `{{page}} — {{name}}`);
   `index.html` keeps a static Russian `<title>` for the first paint.
 - `src/test/setup.ts` switches to the default language before each test, so tests query Russian names.
@@ -37,15 +40,15 @@ CLAUDE.md "Design rules": all UI text, aria-labels and the deck's English engrav
 ## 2. Adding or changing text
 
 1. Pick the namespace by owner: `site`, `nav`, `language`, `theme`, `footer`, `pages.<page>`,
-   `player.<part>`; a new module gets its own top-level key (`magazine`, `chart`). camelCase keys, nested
+   `errors`, `magazine.<part>`, `player.<part>`; a new module gets its own top-level key (`chart`, `cv`). camelCase keys, nested
    by UI part, never a sentence as a key.
 2. Add the key to **all three** files in the same edit, at the same path, in the same order. Write real
    Russian, English and Ukrainian copy; never paste the Russian into the others as a placeholder.
 3. In a component: `const { t } = useTranslation();` then `t('pages.home.music')`. Outside React (a store,
    a util, Media Session metadata): return a key or a typed value and translate it in the component, or use
    `i18n.t` from `@/i18n` only where no component exists.
-4. Dynamic keys stay typed: build them from a union, `t(\`player.status.${status}\`)`where`status`is a
-literal union whose every member has a key. Never`t(someString)`.
+4. Dynamic keys stay typed: build them from a union, ``t(`player.status.${status}`)`` where `status` is a
+   literal union whose every member has a key. Never `t(someString)`.
 5. Values go through interpolation (`{{name}}`), never string concatenation around `t()`: word order
    differs between languages. `escapeValue` is off because React escapes; never feed `t()` output into
    `dangerouslySetInnerHTML`.
@@ -65,7 +68,7 @@ check compares every locale against `ru.json`, so **every locale keeps all four 
 ```
 
 Call it with the base key and `count`: `t('player.playlist.count', { count })`. Check the forms for 1, 2, 5,
-11, 21 and 0 in Russian and Ukrainian (`21 трек`, `22 трека`, `25 треків`).
+11, 21 and 0 in Russian and Ukrainian (ru: `21 трек`, `22 трека`, `25 треков`; uk: `21 трек`, `22 треки`, `25 треків`).
 
 ## 4. What the checks do not catch
 
@@ -77,8 +80,8 @@ Call it with the base key and `count`: `t('player.playlist.count', { count })`. 
   text in JSX, `aria-label=`, `alt=`, `title=` and `placeholder=` that does not come from `t()`. Not text:
   the brand names in `languageNames` (each in its own language), proper nouns from `src/content/*.json`
   (track titles, artists), and symbols drawn by the design (▶, ⏭) when the control's name comes from `t()`.
-- **Length.** English and Ukrainian strings run longer than Russian: check the new text at 320 px in each
-  language (the `qa` agent drives the switcher with `browser_select_option`).
+- **Length.** English and Ukrainian strings run longer than Russian: check the new text in each language at the
+  widths in the **styling** skill §7, 320 px included (the `qa` agent clicks the RU/EN/UK buttons).
 
 ## 5. A new language
 

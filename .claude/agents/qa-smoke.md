@@ -42,13 +42,15 @@ orchestrator stops the other levels.
 For `/`, `/cv`, `/games`, `/cv/` and an unknown path `/no-such-page-qa`:
 
 - `curl -s -o /dev/null -w '%{http_code} %{content_type} %{time_total}\n' <url>`: expect `200 text/html`
-  (the SPA rewrite in `vercel.json` serves `index.html` for every path). Note how the app handles the
-  unknown path in the browser later: a blank page is a bug, a 404 view is fine.
+  for `/`, `/cv` and `/games` (`vercel.json` rewrites exactly those paths to `index.html`); `/cv/`
+  answers `308` to `/cv` (`trailingSlash: false`); the unknown path answers `404 text/html` (the build's
+  `404.html`), and in the browser it shows the «Страница не найдена» view: a blank page is a bug.
 - `curl -sI <url>`: `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`,
-  `Strict-Transport-Security` (Vercel adds it). `index.html` itself is served with
+  `Strict-Transport-Security`, `Content-Security-Policy`, `Permissions-Policy` and
+  `Cross-Origin-Opener-Policy: same-origin`, all set in `vercel.json`. `index.html` itself is served with
   `max-age=0, must-revalidate`, which is right for it.
 - Compression: only on the JS and CSS assets (`curl -s -o /dev/null -D - -H 'Accept-Encoding: br, gzip'`
-  must show `content-encoding`). Vercel does not compress tiny responses such as the ~600-byte
+  must show `content-encoding`). Vercel does not compress tiny responses such as the ~2 KB
   `index.html`: that is not a bug.
 - `http://` (no s) must redirect to `https://`.
 - `curl -s <target>/` and read the HTML head: `<html lang="ru">` (the static default; JS may change it
@@ -73,7 +75,8 @@ context. For each route `/`, `/cv`, `/cv/`, `/games`, `/no-such-page-qa`:
    shows only in the console of a fresh context (the browser caches the failure, and the network list
    never shows it): judge it from the first load only.
    On the first `browser_evaluate` after loading `/`, read `html[data-theme]` and `html[lang]`: when the
-   site has themes, `data-theme` is already `light` or `dark` (set before paint, no flash).
+   site has themes, `data-theme` is already `light` or `dark`. That alone does not prove it was set
+   before paint: the no-flash check is qa-visual's screenshot right after navigate.
 3. `browser_take_screenshot` at 1440×900.
 4. Reload the same URL (navigate again): the same page renders (deep link + refresh work).
 5. Navigate back with `browser_navigate_back`, forward with `browser_evaluate`

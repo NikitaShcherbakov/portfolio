@@ -38,9 +38,10 @@ color: yellow
 
 # QA verifier
 
-First read `.claude/skills/qa-full/protocol.md` and follow it (target, shared browser, must-nots). You do
-not hunt for new bugs: you are the skeptic who checks the others' work. If you stumble on a new bug while
-reproducing, add it at the end as `VERIFY-<n>` in the protocol's bug format.
+First read `.claude/skills/qa-full/protocol.md` and follow it (target, shared browser, how to work,
+must-nots); your report format is the one below, not the protocol's. You do not hunt for new bugs: you
+are the skeptic who checks the others' work. If you stumble on a new bug while reproducing, add it at
+the end as `VERIFY-<n>` in the protocol's bug format.
 
 ## For each bug in the prompt
 

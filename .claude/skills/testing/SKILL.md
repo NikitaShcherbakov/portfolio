@@ -23,17 +23,24 @@ no new tests**: keep the existing ones green, and use this skill to fix them.
 
 `vite.config.ts` has two Vitest projects, chosen by the extension:
 
-| File         | Project | Environment                                     |
-| ------------ | ------- | ----------------------------------------------- |
-| `*.test.ts`  | `unit`  | node: pure logic, no DOM                        |
-| `*.test.tsx` | `dom`   | jsdom + `src/test/setup.ts` (jest-dom, cleanup) |
+| File         | Project | Environment                         |
+| ------------ | ------- | ----------------------------------- |
+| `*.test.ts`  | `unit`  | node: pure logic, no DOM            |
+| `*.test.tsx` | `dom`   | jsdom + `src/test/setup.ts` (below) |
+
+`src/test/setup.ts` loads jest-dom and, around every dom test, stubs `matchMedia` (`stub-match-media.ts`)
+and `window.scrollTo`, switches i18n to `ru`, then cleans up and clears `localStorage`, `data-theme` and
+the inline `style` on `<html>`.
 
 A test that renders anything is `.test.tsx`. Mocks, stubbed globals and env vars are restored after every
 test (`restoreMocks`, `unstubGlobals`, `unstubEnvs`): each test sets up what it needs.
 
-Run one file while iterating: `pnpm exec vitest run src/modules/player/stores/player-store.test.ts`.
+Run one file while iterating: `pnpm exec vitest run src/i18n/languages.test.ts`.
 
 ## 2. Component tests
+
+An illustrative shape (`PlayButton` does not exist; the names «Играть»/«Пауза» are the real
+`player.controls.play`/`pause`):
 
 ```tsx
 import { render, screen } from '@testing-library/react';
@@ -54,11 +61,11 @@ describe('PlayButton', () => {
 });
 ```
 
-A component that renders a router `<Link>` (the sticker tabs) throws outside a router: wrap it in
+A component that renders a router `<Link>` (the header tabs) throws outside a router: wrap it in
 `<MemoryRouter initialEntries={['/']}>`, or use `renderApp(path)` once it exists (CLAUDE.md "Testing").
 
 - `userEvent.setup()` before `render`, then `await` every interaction. `fireEvent` only for events
-  user-event cannot produce (`transitionEnd`, below).
+  user-event cannot produce (media events, §4).
 - Query by role and accessible name, in Russian: `src/test/setup.ts` switches i18n to the default language
   before each test; `findBy…` for what appears asynchronously.
   No test ids, class names or `container.querySelector`: `eslint-plugin-testing-library` (`flat/react`)
@@ -76,14 +83,15 @@ Verified on the installed jsdom 31: `window.matchMedia`, `IntersectionObserver`,
 `getBoundingClientRect()` is always zeros. CSS is not applied, so transitions and animations never run and
 `transitionend` / `animationend` never fire.
 
-- **A global** (`matchMedia`, the observers): stub it in the test with `vi.stubGlobal('matchMedia', …)`;
-  `unstubGlobals` removes it afterwards. A reduced-motion hook is tested with both answers.
+- **A global** (`matchMedia`, the observers): `setup.ts` already stubs `matchMedia`; re-stub it with
+  `vi.stubGlobal` only when a test needs a different answer, and stub the observers the same way;
+  `unstubGlobals` removes them afterwards. A reduced-motion hook is tested with both answers.
 - **A prototype method** (`scrollIntoView`): `vi.stubGlobal` cannot reach it. When the first component needs
   it, add a no-op to `src/test/setup.ts` in the same change, not per test.
-- **Animation end** (a page flip that resets z-index on `transitionend`): fire it yourself,
-  `fireEvent.transitionEnd(leaf)`, then assert the end state.
+- **Animations**: the magazine turns through `Element.animate`, which jsdom lacks; with no mounted book or
+  under reduced motion the store turns instantly, so test the store state, and the curl itself in e2e.
 - **Geometry, 3D, real layout, visual results**: not a jsdom test at all. That is e2e (§5).
-- **Timers** (progress polling, the garland): `vi.useFakeTimers()` and
+- **Timers** (the deck's transient flags, `useDelayedFlag`): `vi.useFakeTimers()` and
   `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`, or user-event waits forever.
 
 ## 4. The audio player and stores
@@ -97,12 +105,14 @@ Verified on the installed jsdom 31: `window.matchMedia`, `IntersectionObserver`,
   navigate with `user.click` on a tab, assert `toBe(sameElement)`. Needs a `renderApp(path)` helper (memory
   router over the route objects in `src/router/`) in `src/test/`: routing exists, the helper does not yet;
   add it with the first test that needs it, once tests resume.
-- Zustand: reset in `beforeEach` with `useStore.setState(initialState, true)`; never rely on test order.
+- Zustand: reset in `beforeEach` with `usePlayerStore.setState(usePlayerStore.getInitialState(), true)` (Zustand 5; a hand-written state
+  object without the actions would delete them); never rely on test order.
 
 ## 5. E2E (Playwright)
 
 `playwright.config.ts`: `e2e/`, projects `desktop` (Desktop Chrome) and `mobile` (Pixel 7, touch), a
-production build served on :4173, traces on first retry and screenshots on failure.
+production build served on :4173, locale `ru-RU`, traces on first retry and screenshots on failure. With
+`E2E_BASE_URL` set, no `webServer` starts and the specs run against that URL (`/qa-full` relies on it).
 
 - Keep the axe check (`@axe-core/playwright`, tags `wcag2a`, `wcag2aa`, `wcag21aa`) in every page-level spec
   and collect `pageerror` as `smoke.spec.ts` does.

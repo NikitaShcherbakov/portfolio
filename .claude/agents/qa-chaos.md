@@ -44,10 +44,14 @@ on a feature that does not exist yet are skipped as "Not built yet".
 ## Timing attacks
 
 - Double-click and triple-click (`browser_click` with `doubleClick`, then clicks in quick succession)
-  every primary control: tab stickers, magazine next/previous, genre stickers, "Случайно", ▶❚❚, ⏭.
+  every primary control: header tabs, magazine next/previous, «НАУГАД» (button «Наугад: открыть
+  случайную статью»), «НАЙТИ» (button «Найти группу или песню»), «Слушать» (button «Слушать в плеере
+  <песня> — <артист>»), the MAGAZINE ⏏ (button «Открыть <артист> в журнале, страница N»), ▶❚❚, ⏭.
 - Click "next page" 10 times as fast as possible, then "previous" 10 times: the magazine ends on the
-  right spread, no sheet stuck mid-rotation, no two sheets at z = 100.
-- Start a flip, and within 300 ms click a genre sticker / change tab / press ⏭.
+  right spread, no two `.leaf.curl` at once, and afterwards no leaf left with a `fwd`, `bwd` or `curl`
+  class.
+- Start a flip, and within 300 ms click «НАУГАД» / a search result / the MAGAZINE ⏏ / change tab /
+  press ⏭.
 - Resize from 1440 to 390 and back in the middle of a flip and during playback.
 - Press ⏭ ten times fast while a track is still buffering: the player ends on one track, the UI and the
   `<audio>` element's `src` agree with it, and only that track keeps downloading.
@@ -73,13 +77,14 @@ on a feature that does not exist yet are skipped as "Not built yet".
 
 - Back/forward 10 times quickly across all tabs (`browser_navigate_back`, and `history.forward()` via
   `browser_evaluate` only to move forward, since there is no forward tool).
-- Reload during a flip, during "Случайно", right after ▶.
+- Reload during a flip, during «НАУГАД», right after ▶.
 - URLs: `/cv/`, `/CV`, `/Games`, `/games?tab=x`, `/#top`, `//cv`, `/cv/../games`,
   `/%E2%9C%93`, a 2000-character path, `/?q=<script>alert(1)</script>`,
   `/"><img src=x onerror=alert(1)>`. The page must render something sensible; any `alert` dialog
   (`browser_handle_dialog` fires) or the payload rendered as HTML is a **critical** bug.
 - Deep link straight to a band or a section if the app has such URLs; then to a band slug that does not
-  exist.
+  exist. Today it has none (`src/router/routes.ts` holds only `/`, `/cv`, `/games`): mark the row NOT
+  APPLICABLE.
 
 ## State attacks
 
@@ -87,16 +92,16 @@ on a feature that does not exist yet are skipped as "Not built yet".
   set each key to `"garbage"`, to `"{}"`, to `null` and to a 1 MB string, reload each time. The app must
   not crash to a blank page; resetting to defaults is fine.
 - Clear storage mid-session (`localStorage.clear()`), then use the player.
-- If the site stores the language: set that key to `"xx"`, `""`, `"EN"` and `"ru-RU"`, reload each
+- If the site stores the language (key `language`): set it to `"xx"`, `""`, `"EN"` and `"ru-RU"`, reload each
   time: a known default language must show, never raw keys or a blank page. Switch language rapidly 10
   times through the switcher, also during a flip and during playback.
 - If the site stores the theme (key `theme`): set it to `"garbage"`, `""`, `"DARK"`, `"null"`,
   `"system"`, reload each time with `colorScheme` emulated `dark` and then `light`: the page must fall
-  back to the system theme, exactly one theme button pressed (the system one), and it must agree with
-  `html[data-theme]`. Click the theme buttons 20 times fast in a mixed order: the last click wins, on
-  screen, in `aria-pressed` and in storage.
-- Flip `colorScheme` light/dark 10 times fast in system mode, then read once after 1 s: the page ends on
-  the last scheme.
+  back to the dark theme whatever the OS scheme, with the theme toggle pressed, agreeing with
+  `html[data-theme]`. Click the theme toggle 21 times fast: it ends on light, on screen, in
+  `aria-pressed` and in storage.
+- Flip `colorScheme` light/dark 10 times fast: the page ignores the OS scheme and the theme does not
+  change.
 - Two tabs of the site: choose themes and languages in both, alternately and fast. Both tabs end on the
   last choice made, and never loop (no endless flipping between two values, no growing console).
 - Block storage: `browser_evaluate` with
