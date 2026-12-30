@@ -1,18 +1,24 @@
 import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 
 import { cn } from '@/lib/utils';
 import { routes } from '@/router/routes';
 
+import {
+  dockPanelClassName,
+  dockShellClassName,
+  dockTileClassName,
+} from '../utils/dock-panel';
 import { focusRingClassName } from '../utils/focus-ring';
 import { LanguageSwitcher } from './language-switcher';
+import { CvIcon, GamesIcon, HomeIcon } from './site-icons';
 import { ThemeSwitcher } from './theme-switcher';
 
 const tabs = [
-  { path: routes.Home, labelKey: 'nav.home' },
-  { path: routes.Cv, labelKey: 'nav.cv' },
-  { path: routes.Games, labelKey: 'nav.games' },
+  { path: routes.Home, labelKey: 'nav.home', Icon: HomeIcon },
+  { path: routes.Cv, labelKey: 'nav.cv', Icon: CvIcon },
+  { path: routes.Games, labelKey: 'nav.games', Icon: GamesIcon },
 ] as const;
 
 function handleTabClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -27,28 +33,59 @@ export function SiteHeader() {
   const { t } = useTranslation();
 
   return (
-    <header className="border-b border-neutral-300 dark:border-neutral-700">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <nav aria-label={t('nav.label')}>
-          <ul className="flex flex-wrap gap-1">
-            {tabs.map((tab) => (
-              <li key={tab.path}>
+    <header className={cn(dockShellClassName, 'pt-[18px] phone:pt-2.5')}>
+      <div
+        className={cn(
+          dockPanelClassName,
+          'flex items-center gap-6 py-1.5 pr-1.5 pl-2.5 phone:flex-wrap phone:gap-x-2 phone:gap-y-1.5'
+        )}
+      >
+        <Link
+          to={routes.Home}
+          className={cn(
+            'mr-auto flex min-h-11 items-center gap-2.5 rounded-[14px]',
+            focusRingClassName
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-11 place-items-center rounded-[14px] bg-site-fg text-sm font-extrabold text-site"
+          >
+            {t('site.initials')}
+          </span>
+          <span className="font-bold max-md:sr-only">{t('site.name')}</span>
+        </Link>
+        <nav
+          aria-label={t('nav.label')}
+          className="phone:order-last phone:w-full"
+        >
+          <ul className="flex gap-1">
+            {tabs.map(({ path, labelKey, Icon }) => (
+              <li key={path} className="phone:flex-1">
                 <NavLink
-                  to={tab.path}
-                  end={tab.path === routes.Home}
+                  to={path}
+                  end={path === routes.Home}
                   className={cn(
-                    'inline-flex h-11 items-center rounded-md px-3 font-medium hover:bg-neutral-100 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-white dark:hover:bg-neutral-800 dark:aria-[current=page]:bg-neutral-100 dark:aria-[current=page]:text-neutral-900',
+                    'group relative flex min-w-[76px] flex-col items-center gap-0.5 rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-site-muted transition-colors duration-200 after:absolute after:-bottom-px after:hidden after:size-1 after:rounded-full after:bg-site-fg hover:text-site-fg aria-[current=page]:text-site-fg aria-[current=page]:after:block phone:min-w-0',
                     focusRingClassName
                   )}
                   onClick={handleTabClick}
                 >
-                  {t(tab.labelKey)}
+                  <span
+                    className={cn(
+                      dockTileClassName,
+                      'size-[30px] rounded-[9px] text-site-fg group-aria-[current=page]:bg-accent group-aria-[current=page]:text-white'
+                    )}
+                  >
+                    <Icon className="size-[18px]" />
+                  </span>
+                  {t(labelKey)}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <LanguageSwitcher />
           <ThemeSwitcher />
         </div>

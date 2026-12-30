@@ -3,43 +3,36 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 import { useTheme } from '../hooks/use-theme';
+import { dockTileClassName } from '../utils/dock-panel';
 import { focusRingClassName } from '../utils/focus-ring';
-import { themePreferences } from '../utils/theme';
-
-const options = [
-  { value: themePreferences.Light, labelKey: 'theme.light', icon: '☀︎' },
-  { value: themePreferences.Dark, labelKey: 'theme.dark', icon: '☾︎' },
-  { value: themePreferences.System, labelKey: 'theme.system', icon: '◐' },
-] as const;
+import { themes } from '../utils/theme';
+import { MoonIcon, SunIcon } from './site-icons';
 
 export function ThemeSwitcher() {
   const { t } = useTranslation();
-  const { preference, changeTheme } = useTheme();
+  const { theme, changeTheme } = useTheme();
+  const isDark = theme === themes.Dark;
 
   return (
-    <div
-      role="group"
-      aria-label={t('theme.label')}
-      className="flex rounded-md border border-neutral-300 dark:border-neutral-700"
+    <button
+      type="button"
+      aria-label={t('theme.dark')}
+      title={t('theme.dark')}
+      aria-pressed={isDark}
+      onClick={() => {
+        changeTheme(isDark ? themes.Light : themes.Dark);
+      }}
+      className={cn(
+        dockTileClassName,
+        'size-11 rounded-[14px] text-site-fg',
+        focusRingClassName
+      )}
     >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-label={t(option.labelKey)}
-          title={t(option.labelKey)}
-          aria-pressed={preference === option.value}
-          onClick={() => {
-            changeTheme(option.value);
-          }}
-          className={cn(
-            'inline-flex size-11 items-center justify-center rounded-md text-xl aria-pressed:bg-neutral-900 aria-pressed:text-white dark:aria-pressed:bg-neutral-100 dark:aria-pressed:text-neutral-900',
-            focusRingClassName
-          )}
-        >
-          <span aria-hidden="true">{option.icon}</span>
-        </button>
-      ))}
-    </div>
+      {isDark ? (
+        <MoonIcon className="size-5" />
+      ) : (
+        <SunIcon className="size-5" />
+      )}
+    </button>
   );
 }

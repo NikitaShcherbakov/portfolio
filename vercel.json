@@ -23,7 +23,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-IGBEQJUoh2XBFsBv67esxIcLwcacgAWUNRJy0BTjnT0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://archive.org https://*.archive.org https://coverartarchive.org https://r2.theaudiodb.com https://www.theaudiodb.com; media-src https://portfolio-audio.rockfolio.workers.dev; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-kiz8qbYn6Woh6Azpap0GmVVmmjnjniEnQAX/FaWbCrM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://archive.org https://*.archive.org https://coverartarchive.org https://r2.theaudiodb.com https://www.theaudiodb.com; media-src https://portfolio-audio.rockfolio.workers.dev; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Permissions-Policy",

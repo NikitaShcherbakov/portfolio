@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "Nikita Shcherbakov",
+    "initials": "NS",
     "pageTitle": "{{page}} — {{name}}",
     "skipToContent": "Skip to content"
   },
@@ -14,10 +15,7 @@
     "label": "Language"
   },
   "theme": {
-    "label": "Theme",
-    "light": "Light theme",
-    "dark": "Dark theme",
-    "system": "System theme"
+    "dark": "Dark theme"
   },
   "footer": {
     "contacts": "Contacts",
@@ -26,7 +24,8 @@
     "telegram": "Telegram",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "newTab": "(opens in a new tab)"
+    "newTab": "(opens in a new tab)",
+    "note": "Built with React and TypeScript"
   },
   "pages": {
     "notFound": {

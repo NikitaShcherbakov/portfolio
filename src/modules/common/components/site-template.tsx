@@ -19,7 +19,7 @@ export function SiteTemplate() {
       <a
         href={`#${contentId}`}
         className={cn(
-          'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:h-11 focus:items-center focus:rounded-md focus:bg-neutral-900 focus:px-3 focus:text-white dark:focus:bg-neutral-100 dark:focus:text-neutral-900',
+          'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:h-11 focus:items-center focus:rounded-md focus:bg-site-fg focus:px-3 focus:text-site',
           focusRingClassName
         )}
       >

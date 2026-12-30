@@ -11,11 +11,8 @@ test('tabs open every page and each page passes axe in both themes', async ({
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Основная навигация' });
 
-  for (const [themeButton, theme] of [
-    ['Светлая тема', 'light'],
-    ['Тёмная тема', 'dark'],
-  ] as const) {
-    await page.getByRole('button', { name: themeButton }).click();
+  for (const theme of ['light', 'dark'] as const) {
+    await page.getByRole('button', { name: 'Тёмная тема' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
     for (const [tab, path] of [
@@ -56,42 +53,42 @@ test('direct links to tabs and unknown paths work', async ({ page }) => {
 test('language and theme survive a reload', async ({ page }) => {
   await page.goto('/cv');
 
-  await page.getByRole('combobox', { name: 'Язык' }).selectOption('uk');
+  await page
+    .getByRole('group', { name: 'Язык' })
+    .getByRole('button', { name: 'UK' })
+    .click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   await expect(page).toHaveTitle('Резюме — Микита Щербаков');
 
   await page.getByRole('button', { name: 'Темна тема' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   await page.reload();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(
     page.getByRole('button', { name: 'Темна тема' })
-  ).toHaveAttribute('aria-pressed', 'true');
+  ).toHaveAttribute('aria-pressed', 'false');
   await expect(
     page.getByRole('link', { name: 'Ігри', exact: true })
   ).toBeVisible();
 });
 
-test('the system theme is the default and is followed live', async ({
+test('the dark theme is the default whatever the system scheme', async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(
-    page.getByRole('button', { name: 'Как в системе' })
+    page.getByRole('button', { name: 'Тёмная тема' })
   ).toHaveAttribute('aria-pressed', 'true');
 
-  await page.emulateMedia({ colorScheme: 'light' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-
   await page.getByRole('button', { name: 'Тёмная тема' }).click();
-  await page.emulateMedia({ colorScheme: 'light' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('a theme chosen in one tab applies to the other open tabs', async ({
@@ -106,8 +103,11 @@ test('a theme chosen in one tab applies to the other open tabs', async ({
 
   await firstTab.getByRole('button', { name: 'Тёмная тема' }).click();
 
-  await expect(secondTab.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(secondTab.locator('html')).toHaveAttribute(
+    'data-theme',
+    'light'
+  );
   await expect(
     secondTab.getByRole('button', { name: 'Тёмная тема' })
-  ).toHaveAttribute('aria-pressed', 'true');
+  ).toHaveAttribute('aria-pressed', 'false');
 });

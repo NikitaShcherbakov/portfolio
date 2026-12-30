@@ -1,9 +1,21 @@
 import type { ReactNode } from 'react';
 
+import { cn } from '@/lib/utils';
+
 type PageContainerProps = {
   children: ReactNode;
+  className?: string;
 };
 
-export function PageContainer({ children }: PageContainerProps) {
-  return <div className="mx-auto w-full max-w-5xl px-4 py-8">{children}</div>;
+export function PageContainer({ children, className }: PageContainerProps) {
+  return (
+    <div
+      className={cn(
+        'mx-auto box-content max-w-page px-6 pt-14 pb-20 phone:px-2.5',
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
 }

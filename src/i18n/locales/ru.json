@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "Никита Щербаков",
+    "initials": "НЩ",
     "pageTitle": "{{page}} — {{name}}",
     "skipToContent": "Перейти к содержимому"
   },
@@ -14,10 +15,7 @@
     "label": "Язык"
   },
   "theme": {
-    "label": "Тема",
-    "light": "Светлая тема",
-    "dark": "Тёмная тема",
-    "system": "Как в системе"
+    "dark": "Тёмная тема"
   },
   "footer": {
     "contacts": "Контакты",
@@ -26,7 +24,8 @@
     "telegram": "Telegram",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "newTab": "(откроется в новой вкладке)"
+    "newTab": "(откроется в новой вкладке)",
+    "note": "Сделано на React и TypeScript"
   },
   "pages": {
     "notFound": {

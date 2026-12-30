@@ -109,13 +109,6 @@
   }
 }
 
-/* The design's title wraps its last letter on a phone; the site's other cut-out headings shrink to 0.7 there. */
-@media (max-width: 640px) {
-  .mag-title > span {
-    zoom: 0.7;
-  }
-}
-
 /* The unlayered magazine-compat.css reverts margin and padding, which would beat a layered sr-only utility. */
 .mag-sr-only {
   @apply sr-only;

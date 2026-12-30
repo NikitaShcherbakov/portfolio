@@ -4,35 +4,22 @@ import { writeStoredValue } from '@/utils/storage';
 
 import {
   applyTheme,
-  darkSchemeQuery,
-  readThemePreference,
-  type ThemePreference,
+  readTheme,
+  type Theme,
   themeStorageKey,
 } from '../utils/theme';
 
 export function useTheme() {
-  const [preference, setPreference] = useState(() =>
-    readThemePreference(themeStorageKey)
-  );
+  const [theme, setTheme] = useState(() => readTheme(themeStorageKey));
 
   useEffect(() => {
-    const systemScheme = window.matchMedia(darkSchemeQuery);
-    const handleSystemChange = () => {
-      applyTheme(preference, systemScheme.matches);
-    };
-
-    handleSystemChange();
-    systemScheme.addEventListener('change', handleSystemChange);
-
-    return () => {
-      systemScheme.removeEventListener('change', handleSystemChange);
-    };
-  }, [preference]);
+    applyTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === themeStorageKey || event.key === null) {
-        setPreference(readThemePreference(themeStorageKey));
+        setTheme(readTheme(themeStorageKey));
       }
     };
 
@@ -43,10 +30,10 @@ export function useTheme() {
     };
   }, []);
 
-  const changeTheme = useCallback((nextPreference: ThemePreference) => {
-    setPreference(nextPreference);
-    writeStoredValue(themeStorageKey, nextPreference);
+  const changeTheme = useCallback((nextTheme: Theme) => {
+    setTheme(nextTheme);
+    writeStoredValue(themeStorageKey, nextTheme);
   }, []);
 
-  return { preference, changeTheme };
+  return { theme, changeTheme };
 }

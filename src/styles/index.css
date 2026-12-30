@@ -7,7 +7,7 @@
 @import '../modules/magazine/styles/magazine.css';
 @import '../modules/magazine/styles/magazine-overrides.css';
 @import '../modules/magazine/styles/magazine-reader.css';
-@import './scrapbook.css';
+@import './headings.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -16,6 +16,17 @@
 
 @layer base {
   body {
-    @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-site text-site-fg;
+    background-image:
+      radial-gradient(
+        120% 70% at 20% 0%,
+        color-mix(in srgb, var(--site-accent) 22%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 60% at 100% 100%,
+        color-mix(in srgb, var(--site-glow-pink) 18%, transparent),
+        transparent 60%
+      );
   }
 }

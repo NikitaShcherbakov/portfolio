@@ -1,22 +1,27 @@
 import type { Contacts } from '@/content/schemas';
 
+export type ContactId = keyof Contacts;
+
 type ContactLink = {
-  id: keyof Contacts;
+  id: ContactId;
   href: string;
   isExternal: boolean;
 };
+
+const nonDialCharsPattern = /[^\d+]/g;
+const leadingAtPattern = /^@/;
 
 export function getContactLinks(contacts: Contacts): ContactLink[] {
   return [
     { id: 'email', href: `mailto:${contacts.email}`, isExternal: false },
     {
       id: 'phone',
-      href: `tel:${contacts.phone.replace(/[^\d+]/g, '')}`,
+      href: `tel:${contacts.phone.replace(nonDialCharsPattern, '')}`,
       isExternal: false,
     },
     {
       id: 'telegram',
-      href: `https://t.me/${contacts.telegram.replace(/^@/, '')}`,
+      href: `https://t.me/${contacts.telegram.replace(leadingAtPattern, '')}`,
       isExternal: true,
     },
     { id: 'linkedin', href: contacts.linkedin, isExternal: true },

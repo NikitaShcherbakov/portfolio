@@ -1,27 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { readThemePreference } from './theme';
+import { readTheme } from './theme';
 
-describe('readThemePreference', () => {
+describe('readTheme', () => {
   it('returns a stored light or dark theme', () => {
-    vi.stubGlobal('localStorage', { getItem: () => 'dark' });
+    vi.stubGlobal('localStorage', { getItem: () => 'light' });
 
-    expect(readThemePreference('theme')).toBe('dark');
+    expect(readTheme('theme')).toBe('light');
   });
 
-  it('falls back to the system theme for anything else', () => {
-    vi.stubGlobal('localStorage', { getItem: () => 'purple' });
+  it('falls back to the dark theme for anything else', () => {
+    vi.stubGlobal('localStorage', { getItem: () => 'system' });
 
-    expect(readThemePreference('theme')).toBe('system');
+    expect(readTheme('theme')).toBe('dark');
   });
 
-  it('falls back to the system theme when storage is blocked', () => {
+  it('falls back to the dark theme when storage is blocked', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => {
         throw new Error('SecurityError');
       },
     });
 
-    expect(readThemePreference('theme')).toBe('system');
+    expect(readTheme('theme')).toBe('dark');
   });
 });
