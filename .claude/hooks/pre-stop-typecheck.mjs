@@ -9,8 +9,8 @@
 // it cannot loop.
 //
 // Scope is what the type-check reads. The script is `tsc -b` over the tsconfig.json references:
-// tsconfig.app.json (src/), tsconfig.node.json (vite.config.ts, playwright.config.ts,
-// commitlint.config.ts, e2e/, scripts/) and worker/tsconfig.json (worker/). PATHSPECS mirrors those
+// tsconfig.app.json (src/), tsconfig.node.json (vite.config.ts, vite-plugins/,
+// playwright.config.ts, commitlint.config.ts, e2e/, scripts/) and worker/tsconfig.json (worker/). PATHSPECS mirrors those
 // `include` lists, plus package.json and the lockfile, because a dependency change alone can break
 // types. src/ is taken whole: resolveJsonModule puts imported .json (src/content/*.json) into the
 // program. Widen it when an include list or the references grow.
@@ -44,6 +44,7 @@ const PATHSPECS = [
   'e2e',
   'scripts',
   'worker',
+  'vite-plugins',
   'vite.config.ts',
   'playwright.config.ts',
   'commitlint.config.ts',
