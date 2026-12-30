@@ -24,8 +24,9 @@ music
 .env.*
 !.env.example
 
-# Logs
+# Logs and crash dumps
 *.log
+*.stackdump
 
 # Editors and OS
 .vscode/*
